@@ -1,176 +1,70 @@
-# 💰 Salary Prediction
+# Salary Prediction
 
-![Python](https://img.shields.io/badge/Python-3.11-blue?style=for-the-badge&logo=python)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange?style=for-the-badge&logo=scikit-learn)
-![Status](https://img.shields.io/badge/Status-Complete-success?style=for-the-badge)
-![R2 Score](https://img.shields.io/badge/R²%20Score-0.8991-brightgreen?style=for-the-badge)
+Predict annual salary from years of experience with linear regression, and test whether adding more features helps.
 
-> Predicting employee salaries using **Linear Regression** based on experience, education, gender, and job title.  
-> Built as part of the **SyntecxHub Machine Learning Track — Week 1 Project**.
+This is a small supervised-learning project from the SyntecxHub machine learning track (Week 1). It is a learning project on a 375-row dataset, not a production model.
 
----
+## The question
 
-## 📌 Project Overview
+Given an employee's profile (years of experience, education level, gender, job title), how well can a linear model predict their salary? The script trains two models on the same split and keeps the better one:
 
-This project builds a machine learning model that predicts the annual salary of employees based on key features like years of experience, education level, and job title.
+1. **Single feature:** `Years of Experience` only.
+2. **All features:** experience, gender, education level and one-hot encoded job title.
 
-| Metric | Value |
-|--------|-------|
-| **Model** | Linear Regression |
-| **R² Score** | 0.8991 |
-| **RMSE** | $15,551 |
-| **Dataset** | Kaggle — Salary Prediction Dataset |
-| **Training Samples** | 298 |
-| **Test Samples** | 75 |
+## Results
 
----
+Measured on a held-out 20% split (75 rows, `random_state=42`). Re-running `main.py` on the data in this repository reproduces these numbers.
 
-## 📂 Project Structure
+| Model | RMSE | R² |
+| --- | --- | --- |
+| Years of Experience only | 15,551 | 0.8991 |
+| All features | 18,858 | 0.8517 |
 
-```
-Salary-Prediction/
-│
-├── main.py                          # Main training pipeline
-├── predict.py                       # Load model & make predictions
-├── Salary_Prediction_model.pkl      # Saved trained model
-├── train.csv                        # Raw dataset
-├── data_clear.csv                   # Cleaned dataset
-└── README.md                        # You are here
-```
+The single-feature model wins, so that is the one saved to `Salary_Prediction_model.pkl`. The all-features model most likely loses because one-hot encoding job titles creates 170+ sparse columns for only 298 training rows. That explanation is a hypothesis; the repository does not test it.
 
----
+## Data and preprocessing
 
-## 🔄 Pipeline
+- Source: the Kaggle salary prediction dataset (`train.csv`, 375 rows, 6 columns).
+- 12 missing values are present; rows with any missing value are dropped, leaving 373 (saved as `data_clear.csv`).
+- `Gender`: label encoded. `Education Level`: ordinal (Bachelor's 0, Master's 1, PhD 2). `Job Title`: one-hot encoded with the first level dropped.
+
+## Stack
+
+Python, pandas, NumPy, scikit-learn, joblib.
+
+## Repository layout
 
 ```
-Load Data → Clean & Handle Missing Values → Encode Categorical Features
-    → Train/Test Split → Train Models → Compare → Save Best Model → Predict
+main.py                         training and comparison script
+predict.py                      loads the saved model and predicts one example
+Salary_Prediction_model.pkl     saved single-feature model
+train.csv                       raw dataset
+data_clear.csv                  dataset after dropping missing rows
 ```
 
-### Step-by-step:
+## Run it locally
 
-**1. Load & Explore**
-```python
-data = pd.read_csv('train.csv')
-print(data.shape)         # (375, 6)
-print(data.isnull().sum())
-```
-
-**2. Handle Missing Values**
-```python
-if data.isnull().sum().any():
-    data_clear = data.dropna()   # 375 → 373 rows
-```
-
-**3. Encode Categorical Features**
-```python
-# Gender → LabelEncoder
-data_clear['Gender'] = le.fit_transform(data_clear['Gender'])
-
-# Education Level → Ordinal Encoding (order matters)
-edu_order = {"Bachelor's": 0, "Master's": 1, "PhD": 2}
-data_clear['Education Level'] = data_clear['Education Level'].map(edu_order)
-
-# Job Title → One-Hot Encoding
-data_clear = pd.get_dummies(data_clear, columns=['Job Title'], drop_first=True)
-```
-
-**4. Train/Test Split**
-```python
-x_train, x_test, y_train, y_test = model_selection.train_test_split(
-    x, y, test_size=0.2, random_state=42)
-# Train: 298 | Test: 75
-```
-
-**5. Train & Compare 2 Models**
-```python
-# Model 1: Single Feature
-model_single.fit(x_train[['Years of Experience']], y_train)
-
-# Model 2: Multiple Features
-model_multi.fit(x_train, y_train)
-```
-
----
-
-## 📊 Results
-
-```
-Single Feature (Years of Experience):
-  RMSE : 15,551
-  R²   : 0.8991
-
-Multiple Features (All):
-  RMSE : 18,858
-  R²   : 0.8517
-```
-
-The **Single Feature model** outperformed the Multiple Features model, explaining **~90% of salary variance** using Years of Experience alone. The Multi-Feature model suffered due to high dimensionality from One-Hot Encoding Job Title (174 columns).
-
----
-
-## 🚀 How to Run
-
-### 1. Clone the repo
 ```bash
-git clone https://github.com/YOUR_USERNAME/Salary-Prediction.git
-cd Salary-Prediction
-```
-
-### 2. Install dependencies
-```bash
+git clone https://github.com/MazenMohamed20/Syntecxhub_Salary_Prediction.git
+cd Syntecxhub_Salary_Prediction
 pip install pandas numpy scikit-learn joblib
 ```
 
-### 3. Train the model
+`main.py` and `predict.py` currently read and write files through absolute Windows paths from the author's machine (`E:\SYNTECXHUB\...`). Before running, change those paths to the local files, for example `train.csv` and `Salary_Prediction_model.pkl`.
+
 ```bash
-python main.py
+python main.py      # train, compare, save the better model
+python predict.py   # predicts salary for 5 years of experience
 ```
 
-### 4. Make predictions
-```bash
-python predict.py
-```
+`predict.py` passes only `Years of Experience`, so it works with the saved single-feature model.
 
----
+## Limitations
 
-## 🧰 Tech Stack
+- Small dataset and a single random split. There is no cross-validation, so the scores carry real uncertainty.
+- Linear regression only. No regularisation or other model families were tried.
+- Hardcoded local paths (see above).
 
-- **Python 3.11**
-- **Pandas** — Data loading & manipulation
-- **NumPy** — Numerical operations
-- **Scikit-Learn** — ML model & evaluation
-- **Joblib** — Model serialization
+## Author
 
----
-
-## 📈 Key Insights
-
-- `Years of Experience` is the strongest single predictor of salary
-- **LabelEncoder** used for Gender & Ordinal Encoding for Education Level (order matters)
-- One-Hot Encoding `Job Title` generated **174 columns**, causing slight overfitting in the multi-feature model
-- Single Feature model achieved R² of **0.8991** — cleaner and more generalizable
-- Only **2 rows** were dropped due to missing values (375 → 373)
-
----
-
-## 🔮 Example Prediction
-
-```python
-# Employee with 5 years of experience
-Predicted Salary: $65,634
-```
-
----
-
-## 👤 Author
-
-**Mazen Mohamed**  
-Machine Learning Trainee — SyntecxHub  
-[![GitHub](https://img.shields.io/badge/GitHub-Profile-black?style=flat&logo=github)](https://github.com/MazenMohamed20)
-
----
-
-## 📜 License
-
-This project is open source and available under the [MIT License](LICENSE).
+Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
