@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MazenMohamed20/MazenMohamed20/main/assets/15-repo-salary-prediction.png" alt="salary-prediction" width="100%">
+  <img src="https://raw.githubusercontent.com/MazenMohamed20/MazenMohamed20/main/assets/32-repo-salary-prediction.png" alt="salary-prediction" width="100%">
 </p>
 
 # Salary Prediction
@@ -72,4 +72,5 @@ python predict.py   # predicts salary for 5 years of experience
 ## Author
 
 Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
+
 
