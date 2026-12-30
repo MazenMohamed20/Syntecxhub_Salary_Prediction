@@ -41,9 +41,12 @@ Python, pandas, NumPy, scikit-learn, joblib.
 ```
 main.py                         training and comparison script
 predict.py                      loads the saved model and predicts one example
+tests/test_pipeline.py          tests for the data, the features and the scores
+requirements.txt                pandas, numpy, scikit-learn and joblib
 Salary_Prediction_model.pkl     saved single-feature model
 train.csv                       raw dataset
 data_clear.csv                  dataset after dropping missing rows
+.github/workflows/tests.yml     runs the tests on every push
 ```
 
 ## Run it locally
@@ -51,26 +54,34 @@ data_clear.csv                  dataset after dropping missing rows
 ```bash
 git clone https://github.com/MazenMohamed20/Syntecxhub_Salary_Prediction.git
 cd Syntecxhub_Salary_Prediction
-pip install pandas numpy scikit-learn joblib
+pip install -r requirements.txt
 ```
 
-`main.py` and `predict.py` currently read and write files through absolute Windows paths from the author's machine (`E:\SYNTECXHUB\...`). Before running, change those paths to the local files, for example `train.csv` and `Salary_Prediction_model.pkl`.
+Both scripts read and write their files next to themselves, so they run from any directory without edits.
 
 ```bash
 python main.py      # train, compare, save the better model
 python predict.py   # predicts salary for 5 years of experience
 ```
 
-`predict.py` passes only `Years of Experience`, so it works with the saved single-feature model.
+`predict.py` passes only `Years of Experience`, so it works with the saved single-feature model. For the example of 5 years it prints `$65,634`. The saved `.pkl` was written with scikit-learn 1.8.0; another version loads it with an `InconsistentVersionWarning` but the prediction is the same, and re-running `main.py` replaces it with one from your own version.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests run on the data in this repository: the 375-row file, the 373 rows left after dropping missing values, no text columns left after encoding, `Education Level` mapped to 0/1/2, the job title one-hot columns, the documented 298/75 split, and both README scores reproduced (15,551 and R² 0.8991 for experience alone, 18,858 and R² 0.8517 for all features). They also load the saved model and check it still predicts `$65,634` for 5 years.
+
+`.github/workflows/tests.yml` runs them on every push to `main` and on every pull request. A red run means either the data in `train.csv` changed or the pipeline no longer reproduces the numbers this README quotes.
 
 ## Limitations
 
 - Small dataset and a single random split. There is no cross-validation, so the scores carry real uncertainty.
 - Linear regression only. No regularisation or other model families were tried.
-- Hardcoded local paths (see above).
+- The all-features model is not investigated beyond the comparison; the reason it loses is a hypothesis.
 
 ## Author
 
 Mazen Mohamed Fayez, [@MazenMohamed20](https://github.com/MazenMohamed20)
-
-
